@@ -1,10 +1,13 @@
-import { BellRing, CheckCircle2, Smartphone } from 'lucide-react';
+import { BellRing, CheckCircle2, Map as MapIcon, Smartphone } from 'lucide-react';
+import ChaniaMap from './ChaniaMap';
 import type { Scenario, ScenarioId } from '../simulation/types';
 import EnvironmentStats from './EnvironmentStats';
 
 interface Props {
   scenario: Scenario;
   readings: Record<ScenarioId, Record<string, SensorState>>;
+  selectedStationId: string | null;
+  onSelectStation: (id: string) => void;
   acknowledged: boolean;
   onAcknowledge: () => void;
 }
@@ -19,6 +22,8 @@ interface SensorState {
 export default function PhoneSimulator({
   scenario,
   readings,
+  selectedStationId,
+  onSelectStation,
   acknowledged,
   onAcknowledge,
 }: Props) {
@@ -59,6 +64,23 @@ export default function PhoneSimulator({
                 riskWord={scenario.riskWord}
               />
             )}
+
+            {/* Mini map inside the smartphone */}
+            <div className="overflow-hidden rounded-xl ring-1 ring-slate-200">
+              <div className="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white">
+                <MapIcon className="h-3.5 w-3.5" />
+                Χάρτης αισθητήρων
+              </div>
+              <div className="h-[220px]">
+                <ChaniaMap
+                  scenario={scenario}
+                  readings={readings}
+                  selectedStationId={selectedStationId}
+                  onSelectStation={onSelectStation}
+                  variant="phone"
+                />
+              </div>
+            </div>
 
             {/* Notification card */}
             <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">

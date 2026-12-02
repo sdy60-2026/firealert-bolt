@@ -15,6 +15,8 @@ interface Props {
   readings: Record<ScenarioId, Record<string, SensorState>>;
   selectedStationId: string | null;
   onSelectStation: (id: string) => void;
+  /** 'phone' renders a compact instance for the smartphone simulator. */
+  variant?: 'panel' | 'phone';
 }
 
 const mapCenter: L.LatLngTuple = [35.473, 24.014];
@@ -33,7 +35,9 @@ export default function ChaniaMap({
   readings,
   selectedStationId,
   onSelectStation,
+  variant = 'panel',
 }: Props) {
+  const initialZoom = variant === 'phone' ? 11 : 12;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Record<string, L.Marker>>({});
@@ -46,7 +50,7 @@ export default function ChaniaMap({
 
     const map = L.map(containerRef.current, {
       center: mapCenter,
-      zoom: 12,
+      zoom: initialZoom,
       zoomControl: false,
     });
 
@@ -87,6 +91,9 @@ export default function ChaniaMap({
     }
 
     mapRef.current = map;
+    // Ensure correct layout when the container is sized by its parent
+    // (e.g. the smartphone screen) after the first paint.
+    setTimeout(() => map.invalidateSize(), 0);
     return () => {
       map.remove();
       mapRef.current = null;
@@ -136,7 +143,7 @@ export default function ChaniaMap({
   }, [scenario, readings, selectedStationId]);
 
   const recenter = () => {
-    mapRef.current?.flyTo(mapCenter, 12, { duration: 0.8 });
+    mapRef.current?.flyTo(mapCenter, initialZoom, { duration: 0.8 });
   };
 
   return (

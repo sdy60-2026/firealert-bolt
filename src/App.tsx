@@ -105,6 +105,8 @@ export default function App() {
             <PhoneSimulator
               scenario={scenario}
               readings={readings}
+              selectedStationId={selectedStationId}
+              onSelectStation={setSelectedStationId}
               acknowledged={acknowledged}
               onAcknowledge={() => setAcknowledged(true)}
             />
