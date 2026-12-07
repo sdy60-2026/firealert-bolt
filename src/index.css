@@ -63,6 +63,15 @@
   color: #64748b;
 }
 
+.station-popup .station-popup__note {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #b45309;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 4px;
+}
+
 /* --- Smartwatch vibration --- */
 
 @keyframes watch-vibrate {

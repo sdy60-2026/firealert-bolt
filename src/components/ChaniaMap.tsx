@@ -17,6 +17,8 @@ interface Props {
   onSelectStation: (id: string) => void;
   /** 'phone' renders a compact instance for the smartphone simulator. */
   variant?: 'panel' | 'phone';
+  /** Include the sensor identifier and simulated-data note in popups. */
+  detailedPopups?: boolean;
 }
 
 const mapCenter: L.LatLngTuple = [35.473, 24.014];
@@ -36,6 +38,7 @@ export default function ChaniaMap({
   selectedStationId,
   onSelectStation,
   variant = 'panel',
+  detailedPopups = false,
 }: Props) {
   const initialZoom = variant === 'phone' ? 11 : 12;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,6 +46,8 @@ export default function ChaniaMap({
   const markersRef = useRef<Record<string, L.Marker>>({});
   const userMarkerRef = useRef<L.Marker | null>(null);
   const popupRef = useRef<L.Popup | null>(null);
+  const detailedPopupsRef = useRef(detailedPopups);
+  detailedPopupsRef.current = detailedPopups;
 
   // Create the map once.
   useEffect(() => {
@@ -129,7 +134,12 @@ export default function ChaniaMap({
 
       if (station.id === selectedStationId) {
         const r = scenarioReadings[station.id];
-        const html = stationPopupHtml(station, scenario, r);
+        const html = stationPopupHtml(
+          station,
+          scenario,
+          r,
+          detailedPopupsRef.current,
+        );
         popupRef.current?.remove();
         popupRef.current = L.popup({
           closeButton: false,
@@ -164,6 +174,7 @@ function stationPopupHtml(
   station: SensorStation,
   scenario: Scenario,
   reading: SensorState,
+  detailed: boolean,
 ): string {
   const time = new Date().toLocaleTimeString('el-GR', {
     hour: '2-digit',
@@ -173,15 +184,24 @@ function stationPopupHtml(
   const smoke = reading.smokeDetected
     ? '<strong style="color:#b91c1c">Ναι</strong>'
     : 'Όχι';
+  const idLine = detailed
+    ? `<div>Κωδικός αισθητήρα: <strong>${station.id}</strong></div>`
+    : '';
+  const simNote = detailed
+    ? '<div class="station-popup__note">Προσομοιωμένες μετρήσεις — ακαδημαϊκό πρωτότυπο.</div>'
+    : '';
   return `
     <div class="station-popup">
       <div class="station-popup__title" style="color:${scenario.color}">
         ${station.name}
       </div>
+      <div>Τοποθεσία: ${station.name}, Χανιά</div>
+      ${idLine}
       <div>Θερμοκρασία: <strong>${reading.temperatureC} °C</strong></div>
       <div>Υγρασία: <strong>${reading.humidityPct}%</strong></div>
       <div>Καπνός: ${smoke}</div>
-      <div class="station-popup__time">Μέτρηση: ${time}</div>
+      <div class="station-popup__time">Τελευταία μέτρηση: ${time}</div>
+      ${simNote}
     </div>
   `;
 }

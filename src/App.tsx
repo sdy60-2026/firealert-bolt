@@ -3,6 +3,7 @@ import { ShieldAlert } from 'lucide-react';
 import ChaniaMap from './components/ChaniaMap';
 import ControlPanel from './components/ControlPanel';
 import PhoneSimulator from './components/PhoneSimulator';
+import type { PhoneScreenId } from './components/PhoneScreens';
 import WatchSimulator from './components/WatchSimulator';
 import SafetyPanel from './components/SafetyPanel';
 import { buildReading, getScenario, SENSOR_STATIONS } from './simulation/data';
@@ -37,6 +38,7 @@ export default function App() {
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
   const [safetyOpen, setSafetyOpen] = useState(false);
+  const [phoneScreen, setPhoneScreen] = useState<PhoneScreenId>('home');
 
   const readings = useMemo(buildReadings, []);
   const scenario = getScenario(scenarioId);
@@ -81,7 +83,7 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <ControlPanel scenarioId={scenarioId} onChangeScenario={changeScenario} />
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
           <section className="overflow-hidden rounded-2xl bg-white shadow-xl shadow-slate-900/5 ring-1 ring-slate-200">
             <div className="flex items-center justify-between px-5 py-3">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
@@ -109,6 +111,9 @@ export default function App() {
               onSelectStation={setSelectedStationId}
               acknowledged={acknowledged}
               onAcknowledge={() => setAcknowledged(true)}
+              screen={phoneScreen}
+              onNavigate={setPhoneScreen}
+              onOpenSafetyModal={() => setSafetyOpen(true)}
             />
             <WatchSimulator
               scenario={scenario}

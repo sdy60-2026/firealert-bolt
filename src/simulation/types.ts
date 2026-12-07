@@ -13,6 +13,8 @@ export interface Scenario {
   riskWord: string;
   /** Message shown on the devices when this scenario is active. */
   notification: string;
+  /** Area affected under this scenario, shown on the phone screens. */
+  affectedArea: string;
   /** Optional caution line (e.g. "unconfirmed sensor alert"). */
   caution?: string;
 }
